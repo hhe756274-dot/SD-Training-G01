@@ -7,10 +7,19 @@
 <style>
   :root { --line: #e3e3e3; --ink: #1f2328; --muted: #6b7280; --brand: #2f6feb; }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 24px; font: 14px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; color: var(--ink); background: #fafafa; }
+  body { margin: 0 auto; padding: 24px 24px 48px; max-width: 1080px; font: 14px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; color: var(--ink); background: #fafafa; }
   h1 { font-size: 18px; margin: 0 0 16px; }
   h2 { font-size: 15px; margin: 0 0 12px; }
-  .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-bottom: 16px; overflow: visible; }
+  /* 宽屏时把"最近 7 天"和"某天明细"并排，整页高度减半，演示时一屏能看全 */
+  .split { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .split > .card { margin-bottom: 0; }
+  @media (min-width: 900px) { .split { grid-template-columns: 1fr 1fr; } }
+  .split { margin-bottom: 16px; }
+  /* 录入与汇总并排：汇总表 6 行是主角，给更宽的一列 */
+  .split-main { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
+  .split-main > .card { margin-bottom: 0; }
+  @media (min-width: 900px) { .split-main { grid-template-columns: 360px 1fr; } }
   .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
   label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
   input, select, button { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
@@ -47,6 +56,7 @@
   </div>
 </div>
 
+<div class="split-main">
 <div class="card">
   <h2>录入一条</h2>
   <div class="row">
@@ -74,7 +84,9 @@
     <tbody id="summaryBody"></tbody>
   </table>
 </div>
+</div>
 
+<div class="split">
 <div class="card">
   <h2>最近 7 天</h2>
   <p class="muted" id="historyState">加载中…</p>
@@ -90,6 +102,7 @@
     <thead><tr><th>食物</th><th>克数</th><th>餐次</th><th>能量</th><th></th></tr></thead>
     <tbody id="detailBody"></tbody>
   </table>
+</div>
 </div>
 
 <script type="module">
