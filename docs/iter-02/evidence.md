@@ -27,11 +27,30 @@ $ corepack pnpm verify
 
 ## 3 变异验证
 
-**尚未执行。** 闸门 A3 写明两条（克数下限 `> 0` 改 `>= 0`、去掉未来日期判断），
-执行后在此补 `<!-- ev AC-1.3 mutation 时间 -->` 与 `<!-- ev AC-1.7 mutation 时间 -->`。
-未执行前，本轮"绿"只说明测试通过，不说明断言够强。
+闸门 A3 写明两条（克数下限 `> 0` 改 `>= 0`、去掉未来日期判断），**仍未执行**；
+本轮的 `<!-- ev AC-1.4 mutation 2026-12-30T22:33 -->` 是抽验单抽到 AC-1.4 后补做的，见 §5。
 
 ## 4 与迭代 1 的关系
 
 本轮三条校验都在录入用例入口（`src/application/intake-input.ts` 的 Zod schema 与 `record-intake.ts` 的日期判断），
 不新增实体、不改表结构；"拒绝时不落库"由 AC-1.3 / AC-1.7 的"条数仍为 0"断言守住。
+
+## 5 变异验证（抽验单抽到 AC-1.4 后补做）
+
+```
+# 变异：intake-input.ts 的 .max(2000) 改成 .max(20000)
+$ corepack pnpm vitest run tests/intake.test.ts -t "AC-1.4"
+ × AC-1.4：2001 g 被拒、2000 g 接受
+AssertionError: expected { ok: true, record: { …(7) } } to deeply equal
+  { ok: false, reason: '单条上限 2000 g' }
+      Tests  1 failed | 5 skipped (6)
+
+# 还原后
+$ corepack pnpm verify
+      Tests  34 passed (34)
+```
+
+<!-- ev AC-1.4 mutation 2026-12-30T22:33 -->
+
+结论：上限改成 20000 后只有 AC-1.4 变红、其余 5 条仍绿，说明该断言真的在守 2000 g 这条线。
+**红证据仍然缺**（`red` 标记不补）：这次变异证明的是"断言够强"，不是"实现之前先看到了失败"。

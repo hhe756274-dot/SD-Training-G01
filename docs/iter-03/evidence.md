@@ -38,7 +38,7 @@ $ corepack pnpm verify
 
 ## 3 变异验证
 
-尚未执行。闸门 A3 已写明三条变异方案（AC-2.2 去掉 0 条分支、AC-2.4 改上限型比较符、AC-2.5 给缺档案填默认档），
+闸门 A3 已写明三条变异方案（AC-2.2 去掉 0 条分支、AC-2.4 改上限型比较符、AC-2.5 给缺档案填默认档）；其中 **AC-2.5 已于 2026-12-30 执行（见 §5）**，另两条未执行，
 执行后在此补 `<!-- ev AC-2.x mutation 时间 -->`。**本文件不声称已完成变异。**
 
 ## 4 其它可核对的输出
@@ -64,3 +64,21 @@ $ corepack pnpm verify
 
 <!-- ev AC-2.4 mutation 2026-12-30T17:31 -->
 
+## 5 变异验证（抽验单抽到 AC-2.5 后补做）
+
+```
+# 变异：daily-summary.ts 里目标值 null 改成兜底 1800
+$ corepack pnpm vitest run tests/daily-summary.test.ts -t "AC-2.5"
+ × AC-2.5：档案缺失 → 合计照给、目标为空、标签一律「未设定」
+AssertionError: expected 1800 to be null
+      Tests  1 failed | 5 skipped (6)
+
+# 还原后
+$ corepack pnpm verify
+      Tests  34 passed (34)
+```
+
+<!-- ev AC-2.5 mutation 2026-12-30T22:33 -->
+
+结论：给缺档案填默认档会立刻被 AC-2.5 抓住——"不编标签"这条是靠断言守住的，不是靠自觉。
+闸门 A3 里另外两条（AC-2.2 去掉 0 条分支、AC-2.4 改上限型比较符）仍未执行。
