@@ -15,6 +15,12 @@ export class FoodRepository {
     return entity ? entity.toFood() : null;
   }
 
+  /** 供页面下拉框使用；顺序按插入顺序 */
+  async findAll(): Promise<Food[]> {
+    const rows = await this.dataSource.getRepository(FoodEntity).find({ order: { id: 'ASC' } });
+    return rows.map((row) => row.toFood());
+  }
+
   async saveAll(foods: readonly Food[]): Promise<void> {
     await this.dataSource.getRepository(FoodEntity).save(foods.map((food) => FoodEntity.fromFood(food)));
   }

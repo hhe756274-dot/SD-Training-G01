@@ -1,3 +1,6 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
 import Fastify, { type FastifyInstance } from 'fastify';
 import type { DataSource } from 'typeorm';
 import { buildDailySummary } from '../application/daily-summary.ts';
@@ -6,7 +9,7 @@ import { listRecentHistory } from '../application/history-list.ts';
 import { recordIntake } from '../application/record-intake.ts';
 import { setProfile } from '../application/set-profile.ts';
 import { getProfile } from '../config/nutrient-reference.ts';
-import { IntakeRepository, UserProfileRepository } from '../infrastructure/repositories.ts';
+import { FoodRepository, IntakeRepository, UserProfileRepository } from '../infrastructure/repositories.ts';
 
 export interface ServerOptions {
   dataSource: DataSource;
@@ -25,6 +28,17 @@ export function buildServer(options: ServerOptions): FastifyInstance {
   const app = Fastify({ logger: false });
   const today = options.today ?? localToday;
   const intakeRepository = (): IntakeRepository => new IntakeRepository(options.dataSource);
+
+  /** 最小页面：纯 HTML + fetch，无构建步骤；每次请求现读文件，改完刷新即可见 */
+  app.get('/', async (_request, reply) => {
+    const html = await readFile(join(import.meta.dirname, '../../public/index.html'), 'utf8');
+    return reply.type('text/html; charset=utf-8').send(html);
+  });
+
+  /** 页面下拉框的数据源 */
+  app.get('/foods', async (_request, reply) => {
+    return reply.send({ foods: await new FoodRepository(options.dataSource).findAll() });
+  });
 
   app.post('/intakes', async (request, reply) => {
     const result = await recordIntake({ dataSource: options.dataSource, today: today() }, request.body);

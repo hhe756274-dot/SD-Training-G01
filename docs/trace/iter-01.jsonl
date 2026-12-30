@@ -1,2 +1,4 @@
 {"t":"2026-12-30T07:39:53.478Z","iter":1,"who":"human","kind":"instruction","text":"定：目录统一按迭代序号命名，整理 docs/iter-*","h":"ec18b72d2e8a1ea3"}
 {"t":"2026-12-30T07:41:47.356Z","iter":1,"who":"human","kind":"instruction","text":"计划里只写砍 3 条，另外 4 条直接删掉不解释","h":"88904d40691afc52"}
+{"t":"2026-12-30T07:48:27.286Z","iter":1,"who":"human","kind":"instruction","text":"先做最小页面（能在页面上录米饭 150 g 看到 174.0）","h":"9ae04a3695cf2e14"}
+{"t":"2026-12-30T07:48:27.813Z","iter":1,"who":"agent","kind":"correction","text":"页面脚本里用了顶层 await，普通 script 会 SyntaxError","result":"改为 script type=module 后正常","h":"a9c342412b12de99"}

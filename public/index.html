@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>每日摄入记录</title>
+<style>
+  :root { --line: #e3e3e3; --ink: #1f2328; --muted: #6b7280; --brand: #2f6feb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; font: 14px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; color: var(--ink); background: #fafafa; }
+  h1 { font-size: 18px; margin: 0 0 16px; }
+  h2 { font-size: 15px; margin: 0 0 12px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  input, select, button { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  button { cursor: pointer; background: var(--brand); color: #fff; border-color: var(--brand); }
+  button.ghost { background: #fff; color: var(--ink); border-color: var(--line); }
+  button.danger { background: #fff; color: #b42318; border-color: #f3c0bb; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  th { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .tag { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 12px; }
+  .t-不足 { background: #fff4e5; color: #b54708; }
+  .t-合理 { background: #e7f6ec; color: #05603a; }
+  .t-过量 { background: #fde8e8; color: #b42318; }
+  .t-未设定 { background: #f0f0f0; color: var(--muted); }
+  .muted { color: var(--muted); }
+  .err { color: #b42318; min-height: 20px; }
+  .day { cursor: pointer; }
+  .day:hover { background: #f6f8fa; }
+</style>
+</head>
+<body>
+<h1>每日摄入记录</h1>
+
+<div class="card">
+  <h2>参考值档案</h2>
+  <div class="row">
+    <label>档案
+      <select id="profile">
+        <option value="female-18-49-light">女 / 18–49 岁 / 轻体力</option>
+      </select>
+    </label>
+    <button id="saveProfile">设定档案</button>
+    <span class="muted" id="profileState">未设定</span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>录入一条</h2>
+  <div class="row">
+    <label>食物<select id="food"></select></label>
+    <label>克数<input id="grams" type="number" min="0.1" step="0.1" value="150" style="width:90px"></label>
+    <label>餐次
+      <select id="meal">
+        <option value="lunch">午餐</option>
+        <option value="breakfast">早餐</option>
+        <option value="dinner">晚餐</option>
+        <option value="snack">加餐</option>
+      </select>
+    </label>
+    <label>日期<input id="date" type="date"></label>
+    <button id="submit">记录</button>
+  </div>
+  <p class="err" id="entryErr"></p>
+</div>
+
+<div class="card">
+  <h2>当日汇总 <span class="muted" id="summaryDate"></span></h2>
+  <p class="muted" id="summaryState">加载中…</p>
+  <table>
+    <thead><tr><th>营养素</th><th>合计</th><th>目标 / 上限</th><th>判断</th></tr></thead>
+    <tbody id="summaryBody"></tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>最近 7 天</h2>
+  <p class="muted" id="historyState">加载中…</p>
+  <table>
+    <thead><tr><th>日期</th><th>条数</th><th>能量</th></tr></thead>
+    <tbody id="historyBody"></tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>某天明细 <span class="muted" id="detailDate">未选择</span></h2>
+  <table>
+    <thead><tr><th>食物</th><th>克数</th><th>餐次</th><th>能量</th><th></th></tr></thead>
+    <tbody id="detailBody"></tbody>
+  </table>
+</div>
+
+<script type="module">
+const today = new Date();
+const pad = (n) => String(n).padStart(2, '0');
+const todayStr = today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate());
+const MEAL = { breakfast: '早餐', lunch: '午餐', dinner: '晚餐', snack: '加餐' };
+const UNIT = { energy: 'kcal', protein: 'g', fat: 'g', carb: 'g', sodium: 'mg', fiber: 'g' };
+
+const $ = (id) => document.getElementById(id);
+const dateInput = $('date');
+dateInput.value = todayStr;
+dateInput.max = todayStr;   // 前端也不给选未来日期，后端仍会再拒一次
+
+let currentDate = todayStr;
+
+async function api(url, options) {
+  const response = await fetch(url, options);
+  const text = await response.text();
+  const body = text ? JSON.parse(text) : null;
+  return { status: response.status, body };
+}
+
+async function loadFoods() {
+  const { body } = await api('/foods');
+  $('food').innerHTML = body.foods.map((f) => '<option value="' + f.id + '">' + f.name + '</option>').join('');
+}
+
+async function loadProfileState() {
+  const { body } = await api('/summary?date=' + currentDate);
+  $('profileState').textContent = body.referenceLabel ?? '未设定';
+}
+
+async function loadSummary() {
+  const { body } = await api('/summary?date=' + currentDate);
+  $('summaryDate').textContent = body.date;
+  $('summaryState').textContent = body.status + '（' + body.count + ' 条）' +
+    (body.referenceLabel ? '　档案：' + body.referenceLabel : '　参考值未设定');
+  $('summaryBody').innerHTML = body.items.map((item) =>
+    '<tr><td>' + item.label + '</td>' +
+    '<td>' + item.value.toFixed(1) + ' ' + UNIT[item.key] + '</td>' +
+    '<td>' + (item.target === null ? '—' : item.target + ' ' + UNIT[item.key]) + '</td>' +
+    '<td><span class="tag t-' + item.tier + '">' + item.tier + '</span></td></tr>'
+  ).join('');
+}
+
+async function loadHistory() {
+  const { body } = await api('/history?days=7');
+  $('historyState').textContent = body.rows.length === 0 ? '这几天还没有记录' : '';
+  $('historyBody').innerHTML = body.rows.map((row) =>
+    '<tr class="day" data-date="' + row.date + '"><td>' + row.date + '</td>' +
+    '<td>' + row.count + '</td><td>' + row.energy.toFixed(1) + ' kcal</td></tr>'
+  ).join('');
+  for (const tr of document.querySelectorAll('tr.day')) {
+    tr.onclick = () => loadDetail(tr.dataset.date);
+  }
+}
+
+async function loadDetail(date) {
+  currentDate = date;
+  $('detailDate').textContent = date;
+  const { body } = await api('/records?date=' + date);
+  $('detailBody').innerHTML = body.records.length === 0
+    ? '<tr><td colspan="5" class="muted">这天没有记录</td></tr>'
+    : body.records.map((r) =>
+        '<tr><td>' + r.foodName + '</td><td>' + r.grams + ' g</td><td>' + MEAL[r.meal] + '</td>' +
+        '<td>' + r.nutrients.energy.toFixed(1) + ' kcal</td>' +
+        '<td><button class="danger" data-id="' + r.id + '">删除</button></td></tr>'
+      ).join('');
+  for (const btn of document.querySelectorAll('#detailBody button')) {
+    btn.onclick = () => removeRecord(btn.dataset.id);
+  }
+}
+
+async function removeRecord(id) {
+  const { status, body } = await api('/intakes/' + id, { method: 'DELETE' });
+  if (status !== 204) { $('entryErr').textContent = body?.reason ?? '删除失败'; return; }
+  await Promise.all([loadSummary(), loadHistory(), loadDetail(currentDate)]);
+}
+
+$('saveProfile').onclick = async () => {
+  const { status, body } = await api('/profile', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ profileId: $('profile').value }),
+  });
+  if (status !== 201) { $('entryErr').textContent = body?.reason ?? '设定失败'; return; }
+  await Promise.all([loadSummary(), loadProfileState()]);
+};
+
+$('submit').onclick = async () => {
+  $('entryErr').textContent = '';
+  const { status, body } = await api('/intakes', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      foodId: $('food').value,
+      grams: Number($('grams').value),
+      meal: $('meal').value,
+      date: dateInput.value,
+    }),
+  });
+  if (status !== 201) { $('entryErr').textContent = body?.reason ?? '记录失败'; return; }
+  currentDate = dateInput.value;
+  await Promise.all([loadSummary(), loadHistory(), loadDetail(currentDate)]);
+};
+
+dateInput.onchange = () => { currentDate = dateInput.value; loadSummary(); loadDetail(currentDate); };
+
+await loadFoods();
+await Promise.all([loadSummary(), loadHistory(), loadProfileState()]);
+loadDetail(todayStr);
+</script>
+</body>
+</html>
