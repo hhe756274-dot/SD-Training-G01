@@ -26,3 +26,5 @@
 {"t":"2026-12-30T07:30:35.803Z","iter":3,"who":"system","kind":"verify","cmd":"node tools/gate-check.mjs","result":"red","h":"97e0067ee59176fa"}
 {"t":"2026-12-30T07:35:02.400Z","iter":3,"who":"agent","kind":"verify","cmd":"corepack pnpm verify","result":"绿：6 个文件 29 条用例；新增 AC-4.1 档案设定","h":"b48daba628134f11"}
 {"t":"2026-12-30T07:35:02.473Z","iter":3,"who":"human","kind":"instruction","text":"要求先补 AC-4.1 的档案设定（POST /profile + 目标值生效）","h":"69d751932c3d70b2"}
+{"t":"2026-12-30T09:17:50.891Z","iter":3,"who":"system","kind":"verify","cmd":"ac-coverage --iter 3","result":"red","waived":0,"h":"c4fc5d94b5ccf3fd"}
+{"t":"2026-12-30T09:17:56.155Z","iter":3,"who":"system","kind":"verify","cmd":"ac-coverage --iter 3","result":"red","waived":0,"h":"740ed20317ef743b"}
