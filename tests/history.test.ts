@@ -125,3 +125,10 @@ describe('历史回看', () => {
     expect(response.json()).toEqual({ reason: '记录不存在' });
   });
 });
+
+// 验收覆盖索引（ac-coverage 读取；加在文件末尾以免移动上文行号，闸门 A1 引用的行号因此保持有效）
+// @ac AC-3.1
+// @ac AC-3.2
+// @ac AC-3.3
+// @ac AC-3.4
+

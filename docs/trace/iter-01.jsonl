@@ -5,3 +5,7 @@
 {"t":"2026-12-30T08:25:26.619Z","iter":1,"who":"human","kind":"instruction","text":"要求四个方面都优化：界面、交互、代码结构、健壮性","h":"656ac7aad6ee7c1d"}
 {"t":"2026-12-30T09:17:49.767Z","iter":1,"who":"system","kind":"verify","cmd":"ac-coverage --iter 1","result":"red","waived":0,"h":"34f66b50cd56357f"}
 {"t":"2026-12-30T09:17:55.075Z","iter":1,"who":"system","kind":"verify","cmd":"ac-coverage --iter 1","result":"red","waived":0,"h":"546c6dd3c35a7493"}
+{"t":"2026-12-30T09:21:02.465Z","iter":1,"who":"system","kind":"verify","cmd":"ac-coverage --iter 1","result":"red","waived":0,"h":"9cd62e944237e513"}
+{"t":"2026-12-30T09:21:09.188Z","iter":1,"who":"system","kind":"verify","cmd":"ac-coverage --iter 1","result":"red","waived":2,"waiver":"AC-1.1 红证据 → 实现先于判据成形，没有先写测试看它失败的过程，补造即失真 | AC-1.2 红证据 → 同上：食物不在库的拒绝路径与测试同批完成","h":"04d0cd4ea3d9a871"}
+{"t":"2026-12-30T09:21:32.536Z","iter":1,"who":"system","kind":"verify","cmd":"ac-coverage --iter 1","result":"green","waived":2,"waiver":"AC-1.1 红证据 → 实现先于判据成形，没有先写测试看它失败的过程，补造即失真 | AC-1.2 红证据 → 同上：食物不在库的拒绝路径与测试同批完成","h":"83b2c82ab5e7dbe8"}
+{"t":"2026-12-30T09:21:59.886Z","iter":1,"who":"human","kind":"instruction","text":"按第一条方案改：先补 @ac 标记与证据标记，再处理 C4 import 越界","h":"e2db6bebf08d1216"}

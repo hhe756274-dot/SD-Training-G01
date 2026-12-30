@@ -99,3 +99,11 @@ describe('HTTP 层（Fastify inject）', () => {
     expect(response.statusCode).toBe(400);
   });
 });
+
+// 验收覆盖索引（ac-coverage 读取；加在文件末尾以免移动上文行号，闸门 A1 引用的行号因此保持有效）
+// @ac AC-1.3
+// @ac AC-1.7
+// @ac AC-2.1
+// @ac AC-2.2
+// @ac AC-2.5
+

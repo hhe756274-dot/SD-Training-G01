@@ -34,7 +34,7 @@ US-2 / US-4 的其余场景（AC-4.2 非法活动强度、AC-4.3 改档案后历
 - **When**：记录者打开当日汇总（日期 2026-12-30，档案 female-18-49-light）
 - **Then**：返回 6 个条目；每条的数值、目标值、标签三者都不为空；蛋白质合计 15.9 g 判"不足"、能量合计 297.0 kcal 判"不足"；条数为 3
 - **级别**：L2
-- **测试**：tests/daily-summary.test.ts:38、tests/server.test.ts:43
+- **测试**：tests/daily-summary.test.ts:49、tests/server.test.ts:43
 
 #### AC-2.2　当日 0 条 → 全 0 且不出三档标签
 
@@ -43,7 +43,7 @@ US-2 / US-4 的其余场景（AC-4.2 非法活动强度、AC-4.3 改档案后历
 - **When**：打开当日汇总
 - **Then**：6 项数值全为 0、条数 0、状态为"未记录"；**6 条的标签全部为"未设定"**（不出现"不足/合理/过量"），且不抛错
 - **级别**：L3
-- **测试**：tests/daily-summary.test.ts:97、tests/server.test.ts:76
+- **测试**：tests/daily-summary.test.ts:121、tests/server.test.ts:76
 
 #### AC-2.3　80% / 120% 两端闭区间
 
@@ -52,7 +52,7 @@ US-2 / US-4 的其余场景（AC-4.2 非法活动强度、AC-4.3 改档案后历
 - **When**：分别构造当日蛋白质合计为 43.9 g / 44.0 g / 66.0 g / 66.1 g 的四种汇总
 - **Then**：43.9 判"不足"；44.0 判"合理"；66.0 判"合理"；66.1 判"过量"（两端都含在"合理"内）
 - **级别**：L3
-- **测试**：tests/daily-summary.test.ts:59、tests/judge.test.ts:15
+- **测试**：tests/daily-summary.test.ts:71（原指向 `tests/judge.test.ts`，该文件 import `src/domain/`，按 ac-coverage 的 C4 不许验收测试伸手到内层，已改指用例层）
 
 #### AC-2.4　钠为上限型，任何值都不判"不足"
 
@@ -61,7 +61,7 @@ US-2 / US-4 的其余场景（AC-4.2 非法活动强度、AC-4.3 改档案后历
 - **When**：分别构造当日钠合计为 0 / 1999 / 2000 / 2001 mg 的汇总
 - **Then**：0、1999、2000 判"合理"；2001 判"过量"；四种情形都不出现"不足"
 - **级别**：L3
-- **测试**：tests/daily-summary.test.ts:71、tests/judge.test.ts:29
+- **测试**：tests/daily-summary.test.ts:90（同上，原指向 judge.test.ts，已改指用例层）
 
 #### AC-2.5　档案缺失 → 合计照给、不编标签
 
@@ -70,7 +70,7 @@ US-2 / US-4 的其余场景（AC-4.2 非法活动强度、AC-4.3 改档案后历
 - **When**：打开当日汇总
 - **Then**：6 项合计照常返回（蛋白质仍 15.9 g）；每条目标值为空；状态显示"参考值未设定"；**6 条标签全部为"未设定"**，不套任何默认档
 - **级别**：L3
-- **测试**：tests/daily-summary.test.ts:84、tests/server.test.ts:64
+- **测试**：tests/daily-summary.test.ts:107、tests/server.test.ts:64
 
 #### AC-4.1　设定档案后目标值生效
 
@@ -79,7 +79,7 @@ US-2 / US-4 的其余场景（AC-4.2 非法活动强度、AC-4.3 改档案后历
 - **When**：设定"女 / 18–49 岁 / 轻体力"，随后录三条记录并打开当日汇总
 - **Then**：汇总里能量目标 1800 kcal、蛋白质目标 55 g、钠上限 2000 mg；6 项按该目标出标签；再翻历史仍成立
 - **级别**：L2
-- **测试**：`tests/profile.test.ts:44`（设定前无目标、设定后 1800 / 55 / 2000 生效，且 `/summary` 不再需要传 `profile`）
+- **测试**：`tests/profile.test.ts:45`（设定前无目标、设定后 1800 / 55 / 2000 生效，且 `/summary` 不再需要传 `profile`）
 
 **硬性格式要求**（起草时已自验）：
 
@@ -116,14 +116,14 @@ US-2 / US-4 的其余场景（AC-4.2 非法活动强度、AC-4.3 改档案后历
 
 1. **AC-2.2 的变异**：把 src/application/daily-summary.ts 里
    const tier = count === 0 ? '未设定' : judgeTier(...) 的短路去掉，改成直接 judgeTier(value, target, meta.kind)，
-   预期 tests/daily-summary.test.ts:97（AC-2.2）变红——0 条时蛋白质会被判"不足"。
+   预期 tests/daily-summary.test.ts:121（AC-2.2）变红——0 条时蛋白质会被判"不足"。
 2. **AC-2.4 的变异**：把 src/domain/judge.ts 里上限型分支的
    valueTenths > targetTenths 改成 valueTenths >= targetTenths，
-   预期 tests/daily-summary.test.ts:71（AC-2.4）的"2000 mg 判合理"变红，AC-2.3 仍绿。
+   预期 tests/daily-summary.test.ts:90（AC-2.4）的"2000 mg 判合理"变红，AC-2.3 仍绿。
 3. **AC-2.5 的变异**：把 src/application/daily-summary.ts 里
    const target = profile ? profile.targets[meta.key] : null 改成
    const target = (profile ?? PROFILES['female-18-49-light']).targets[meta.key]（缺档案时偷偷套默认档），
-   预期 tests/daily-summary.test.ts:84（AC-2.5）变红。
+   预期 tests/daily-summary.test.ts:107（AC-2.5）变红。
 
 ---
 

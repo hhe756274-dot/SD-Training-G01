@@ -91,3 +91,7 @@ describe('AC-4.1 档案设定后目标值生效', () => {
     expect(after.referenceLabel).toBe(PROFILE_LABEL);
   });
 });
+
+// 验收覆盖索引（ac-coverage 读取；加在文件末尾以免移动上文行号，闸门 A1 引用的行号因此保持有效）
+// @ac AC-4.1
+
