@@ -38,9 +38,16 @@ describe('最小页面', () => {
   it('GET /foods 返回种子食物，供下拉框使用', async () => {
     const response = await app.inject({ method: 'GET', url: '/foods' });
     expect(response.statusCode).toBe(200);
-    const body = response.json() as { foods: Array<{ id: string; name: string }> };
-    expect(body.foods).toHaveLength(3);
-    // 仓储按 id 排序，富丰顺序不参与判据
-    expect(body.foods.map((food) => food.name).sort()).toEqual(['炒青菜', '米饭', '豆浆'].sort());
+    const body = response.json() as {
+      foods: Array<{ id: string; name: string; per100g: Record<string, number> }>;
+    };
+    // 食物表是演示数据，数量会随配置增减，因此只断言"可选且含量字段齐全"
+    expect(body.foods.length).toBeGreaterThanOrEqual(3);
+    const names = body.foods.map((food) => food.name);
+    expect(names).toContain('米饭');
+    expect(names).toContain('鸡蛋');
+    for (const food of body.foods) {
+      expect(Object.keys(food.per100g ?? {}).length).toBe(6);
+    }
   });
 });

@@ -9,9 +9,11 @@ await mkdir('data', { recursive: true });
 const dataSource = createDataSource(process.env.DB_FILE ?? 'data/intake.sqlite');
 await dataSource.initialize();
 
-// 库里没有食物时灌演示数据，保证「录米饭 150 g」这条演示能开箱即用
+// 启动时补齐演示食物：按 id 增量插入，已存在的不覆盖（旧库也能拿到新加的食物）
 const foodRepository = new FoodRepository(dataSource);
-if ((await foodRepository.findAll()).length === 0) await foodRepository.saveAll(SEED_FOODS);
+const existingIds = new Set((await foodRepository.findAll()).map((food) => food.id));
+const missingFoods = SEED_FOODS.filter((food) => !existingIds.has(food.id));
+if (missingFoods.length > 0) await foodRepository.saveAll(missingFoods);
 
 const app = buildServer({ dataSource });
 await app.listen({ port: Number(process.env.PORT ?? 3000), host: '127.0.0.1' });
