@@ -1,0 +1,29 @@
+{
+  "name": "daily-intake",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "verify": "tsc -p tsconfig.json --noEmit && eslint . && vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "dev": "tsx src/http/main.ts"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "fastify": "^5.12.10",
+    "reflect-metadata": "^0.2.2",
+    "typeorm": "^1.1.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}

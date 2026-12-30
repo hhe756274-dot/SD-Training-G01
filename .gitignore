@@ -1,0 +1,6 @@
+node_modules/
+data/
+coverage/
+*.log
+
+# docs/trace/ 是交付物（B7 轨迹），不要忽略；如需忽略请用 git add -f 兜底
