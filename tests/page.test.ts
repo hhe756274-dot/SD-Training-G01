@@ -35,6 +35,17 @@ describe('最小页面', () => {
     expect(html).toContain("dateInput.max = todayStr");
   });
 
+  it('GET /profiles 返回多档档案，基准档仍在其中', async () => {
+    const response = await app.inject({ method: 'GET', url: '/profiles' });
+    expect(response.statusCode).toBe(200);
+    const body = response.json() as { profiles: Array<{ id: string; label: string }> };
+    expect(body.profiles.length).toBeGreaterThanOrEqual(5);
+    const ids = body.profiles.map((profile) => profile.id);
+    expect(ids).toContain('female-18-49-light');
+    expect(ids).toContain('male-18-49-light');
+    for (const profile of body.profiles) expect(profile.label.length).toBeGreaterThan(0);
+  });
+
   it('GET /foods 返回种子食物，供下拉框使用', async () => {
     const response = await app.inject({ method: 'GET', url: '/foods' });
     expect(response.statusCode).toBe(200);

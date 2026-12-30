@@ -8,7 +8,7 @@ import { deleteIntake } from '../application/delete-intake.ts';
 import { listRecentHistory } from '../application/history-list.ts';
 import { recordIntake } from '../application/record-intake.ts';
 import { setProfile } from '../application/set-profile.ts';
-import { getProfile } from '../config/nutrient-reference.ts';
+import { getProfile, listProfiles } from '../config/nutrient-reference.ts';
 import { FoodRepository, IntakeRepository, UserProfileRepository } from '../infrastructure/repositories.ts';
 
 export interface ServerOptions {
@@ -33,6 +33,11 @@ export function buildServer(options: ServerOptions): FastifyInstance {
   app.get('/', async (_request, reply) => {
     const html = await readFile(join(import.meta.dirname, '../../public/index.html'), 'utf8');
     return reply.type('text/html; charset=utf-8').send(html);
+  });
+
+  /** 档案下拉框的数据源：只给 id 与中文标签 */
+  app.get('/profiles', async (_request, reply) => {
+    return reply.send({ profiles: listProfiles() });
   });
 
   /** 页面下拉框的数据源 */

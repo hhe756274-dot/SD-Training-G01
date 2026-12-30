@@ -51,13 +51,49 @@ export interface ReferenceProfile {
  *
  * 两个未决项只影响本文件、不影响判定逻辑：碳水改 300 g（PRD §11 Q2）、脂肪改上限型（§11 Q3）。
  */
-export const PROFILES: Record<string, ReferenceProfile> = {
-  'female-18-49-light': {
-    id: 'female-18-49-light',
-    label: '女 / 18–49 岁 / 轻体力',
-    targets: { energy: 1800, protein: 55, fat: 60, carb: 250, sodium: 2000, fiber: 25 },
-  },
-};
+/**
+ * 由能量推脂肪与碳水：沿用基准档 female-18-49-light 的供能比（60 g / 250 g 对 1800 kcal），
+ * 保证各档口径一致，也不会让已写进判据与文档的基准值发生变化。
+ */
+function build(id: string, label: string, energy: number, protein: number): ReferenceProfile {
+  return {
+    id,
+    label,
+    targets: {
+      energy,
+      protein,
+      fat: Math.round((energy * 60) / 1800),
+      carb: Math.round((energy * 250) / 1800),
+      sodium: 2000,
+      fiber: 25,
+    },
+  };
+}
+
+/**
+ * 参考值档案（属配置，不入库）。能量与蛋白质按常见 DRI 量级取值，脂肪/碳水由能量按固定供能比折算，
+ * 钠上限统一 2000 mg、膳食纤维统一 25 g。**未逐档查表核对**，演示够用；准数只需改这里。
+ * 基准档（女 / 18–49 / 轻）的 1800 / 55 / 60 / 250 / 2000 已写进 PRD §4.3 与验收判据，不要改动。
+ */
+export const PROFILES: Record<string, ReferenceProfile> = Object.fromEntries(
+  [
+    build('female-18-49-light', '女 / 18–49 岁 / 轻体力', 1800, 55),
+    build('female-18-49-moderate', '女 / 18–49 岁 / 中体力', 2100, 55),
+    build('female-50-64-light', '女 / 50–64 岁 / 轻体力', 1750, 55),
+    build('female-65plus-light', '女 / 65 岁以上 / 轻体力', 1700, 55),
+    build('male-18-49-light', '男 / 18–49 岁 / 轻体力', 2250, 65),
+    build('male-18-49-moderate', '男 / 18–49 岁 / 中体力', 2600, 65),
+    build('male-50-64-light', '男 / 50–64 岁 / 轻体力', 2100, 65),
+    build('male-65plus-light', '男 / 65 岁以上 / 轻体力', 2050, 65),
+    build('female-14-17-light', '女 / 14–17 岁 / 轻体力', 2000, 50),
+    build('male-14-17-light', '男 / 14–17 岁 / 轻体力', 2500, 60),
+  ].map((profile) => [profile.id, profile]),
+);
+
+/** 供页面下拉框使用：id + 中文标签，不含目标值 */
+export function listProfiles(): Array<{ id: string; label: string }> {
+  return Object.values(PROFILES).map((profile) => ({ id: profile.id, label: profile.label }));
+}
 
 export function getProfile(id: string | null | undefined): ReferenceProfile | null {
   if (!id) return null;

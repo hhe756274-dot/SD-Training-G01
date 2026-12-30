@@ -47,9 +47,7 @@
   <h2>参考值档案</h2>
   <div class="row">
     <label>档案
-      <select id="profile">
-        <option value="female-18-49-light">女 / 18–49 岁 / 轻体力</option>
-      </select>
+      <select id="profile"></select>
     </label>
     <button id="saveProfile">设定档案</button>
     <span class="muted" id="profileState">未设定</span>
@@ -124,6 +122,13 @@ async function api(url, options) {
   const text = await response.text();
   const body = text ? JSON.parse(text) : null;
   return { status: response.status, body };
+}
+
+async function loadProfiles() {
+  const { body } = await api('/profiles');
+  $('profile').innerHTML = body.profiles.map((p) =>
+    '<option value="' + p.id + '">' + p.label + '</option>'
+  ).join('');
 }
 
 async function loadFoods() {
@@ -212,7 +217,7 @@ $('submit').onclick = async () => {
 
 dateInput.onchange = () => { currentDate = dateInput.value; loadSummary(); loadDetail(currentDate); };
 
-await loadFoods();
+await Promise.all([loadFoods(), loadProfiles()]);
 await Promise.all([loadSummary(), loadHistory(), loadProfileState()]);
 loadDetail(todayStr);
 </script>
