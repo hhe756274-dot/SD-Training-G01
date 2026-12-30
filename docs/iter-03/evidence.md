@@ -38,8 +38,8 @@ $ corepack pnpm verify
 
 ## 3 变异验证
 
-闸门 A3 已写明三条变异方案（AC-2.2 去掉 0 条分支、AC-2.4 改上限型比较符、AC-2.5 给缺档案填默认档）；其中 **AC-2.5 已于 2026-12-30 执行（见 §5）**，另两条未执行，
-执行后在此补 `<!-- ev AC-2.x mutation 时间 -->`。**本文件不声称已完成变异。**
+闸门 A3 已写明三条变异方案（AC-2.2 去掉 0 条分支、AC-2.4 改上限型比较符、AC-2.5 给缺档案填默认档）；其中 **AC-2.5 见 §5、AC-2.2 与 AC-2.4 见 §6，三条均已于 2026-12-30 执行**，
+三条均已于 2026-12-30 执行，标记见 §5 与 §6。
 
 ## 4 其它可核对的输出
 
@@ -81,4 +81,30 @@ $ corepack pnpm verify
 <!-- ev AC-2.5 mutation 2026-12-30T22:33 -->
 
 结论：给缺档案填默认档会立刻被 AC-2.5 抓住——"不编标签"这条是靠断言守住的，不是靠自觉。
-闸门 A3 里另外两条（AC-2.2 去掉 0 条分支、AC-2.4 改上限型比较符）仍未执行。
+闸门 A3 里另外两条（AC-2.2、AC-2.4）见 §6，已执行。
+
+## 6 变异验证（闸门 A3 剩余两条，2026-12-30 补做）
+
+```
+# AC-2.2：daily-summary.ts 去掉「count === 0 → 未设定」分支
+$ corepack pnpm vitest run tests/daily-summary.test.ts -t "AC-2.2"
+ × AC-2.2：当日 0 条 → 合计全 0、条数 0、状态「未记录」且不出现任何三档标签
+AssertionError: expected '不足' to be '未设定'
+      Tests  1 failed | 5 skipped (6)
+
+# AC-2.4：judge.ts 上限型比较 valueTenths > targetTenths 改成 >=
+$ corepack pnpm vitest run tests/daily-summary.test.ts -t "AC-2.4"
+ × AC-2.4：钠按上限判，1999 / 2000 合理、2001 过量，且任何值都不出现「不足」
+AssertionError: expected '过量' to be '合理'
+      Tests  1 failed | 5 skipped (6)
+
+# 还原后
+$ corepack pnpm verify
+      Tests  34 passed (34)
+```
+
+<!-- ev AC-2.2 mutation 2026-12-30T22:34 -->
+<!-- ev AC-2.4 mutation 2026-12-30T22:34 -->
+
+结论：AC-2.2 说明「0 条不给标签」不是顺手写的分支，去掉立刻被抓住；
+AC-2.4 说明钠的 2000→合理、2001→过量这条边界是靠 `>` 而不是 `>=` 守住的。

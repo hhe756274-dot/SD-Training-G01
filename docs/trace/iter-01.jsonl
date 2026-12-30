@@ -11,3 +11,4 @@
 {"t":"2026-12-30T09:21:59.886Z","iter":1,"who":"human","kind":"instruction","text":"按第一条方案改：先补 @ac 标记与证据标记，再处理 C4 import 越界","h":"e2db6bebf08d1216"}
 {"t":"2026-12-30T09:33:14.557Z","iter":1,"who":"system","kind":"verify","cmd":"ac-coverage --iter 1","result":"green","waived":2,"waiver":"AC-1.1 红证据 → 实现先于判据成形，没有先写测试看它失败的过程，补造即失真 | AC-1.2 红证据 → 同上：食物不在库的拒绝路径与测试同批完成","h":"6df66c82f2ca3e25"}
 {"t":"2026-12-30T10:58:01.624Z","iter":1,"who":"system","kind":"verify","cmd":"ac-coverage --iter 1","result":"green","waived":2,"waiver":"AC-1.1 红证据 → 实现先于判据成形，没有先写测试看它失败的过程，补造即失真 | AC-1.2 红证据 → 同上：食物不在库的拒绝路径与测试同批完成","h":"0b828d38489506de"}
+{"t":"2026-12-30T14:35:28.316Z","iter":1,"who":"system","kind":"verify","cmd":"ac-coverage --iter 1","result":"green","waived":2,"waiver":"AC-1.1 红证据 → 实现先于判据成形，没有先写测试看它失败的过程，补造即失真 | AC-1.2 红证据 → 同上：食物不在库的拒绝路径与测试同批完成","h":"38be458afc991a6e"}

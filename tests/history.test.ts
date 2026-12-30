@@ -59,6 +59,8 @@ describe('历史回看', () => {
     const response = await app.inject({ method: 'GET', url: '/history' });
     expect(response.statusCode).toBe(200);
     const body = response.json();
+    // 窗口左端点单独断言：只数行数抓不到「-(days-1) 改成 -days」这种变异
+    expect(body.from).toBe('2026-12-24');
     expect(body.rows).toHaveLength(7);
     expect(body.rows.map((row: { date: string }) => row.date)).toEqual([
       '2026-12-30',
