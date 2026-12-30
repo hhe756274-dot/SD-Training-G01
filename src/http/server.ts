@@ -26,6 +26,11 @@ function localToday(): string {
 
 export function buildServer(options: ServerOptions): FastifyInstance {
   const app = Fastify({ logger: false });
+  // 演示时改完页面/数据就刷新即可生效，避免浏览器拿旧缓存（下拉框看起来"没更新"多半是这个原因）
+  app.addHook('onSend', async (_request, reply, payload) => {
+    reply.header('cache-control', 'no-store');
+    return payload;
+  });
   const today = options.today ?? localToday;
   const intakeRepository = (): IntakeRepository => new IntakeRepository(options.dataSource);
 
