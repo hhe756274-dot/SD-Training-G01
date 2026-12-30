@@ -23,7 +23,7 @@ afterEach(async () => {
 });
 
 describe('最小页面', () => {
-  it('GET / 返回 HTML，且页面上有录入与汇总两个区域', async () => {
+  it('GET / 返回 HTML，带样式表与脚本引用', async () => {
     const response = await app.inject({ method: 'GET', url: '/' });
     expect(response.statusCode).toBe(200);
     expect(response.headers['content-type']).toContain('text/html');
@@ -31,8 +31,23 @@ describe('最小页面', () => {
     expect(html).toContain('每日摄入记录');
     expect(html).toContain('录入一条');
     expect(html).toContain('当日汇总');
-    // 日期框不许选未来：max 由脚本设为今天
-    expect(html).toContain("dateInput.max = todayStr");
+    expect(html).toContain('/assets/app.css');
+    expect(html).toContain('/assets/app.js');
+    // 页面禁止浏览器缓存，改完刷新即生效
+    expect(response.headers['cache-control']).toBe('no-store');
+  });
+
+  it('GET /assets/app.js 返回脚本，含未来日期封顶逻辑', async () => {
+    const response = await app.inject({ method: 'GET', url: '/assets/app.js' });
+    expect(response.statusCode).toBe(200);
+    expect(response.headers['content-type']).toContain('javascript');
+    expect(response.body).toContain('dateInput.max = todayStr');
+    expect(response.body).toContain('loadProfiles');
+  });
+
+  it('GET /assets/ 未登记的静态文件返回 404（不放行路径穿越）', async () => {
+    const response = await app.inject({ method: 'GET', url: '/assets/package.json' });
+    expect(response.statusCode).toBe(404);
   });
 
   it('GET /profiles 返回多档档案，基准档仍在其中', async () => {
@@ -52,7 +67,6 @@ describe('最小页面', () => {
     const body = response.json() as {
       foods: Array<{ id: string; name: string; per100g: Record<string, number> }>;
     };
-    // 食物表是演示数据，数量会随配置增减，因此只断言"可选且含量字段齐全"
     expect(body.foods.length).toBeGreaterThanOrEqual(3);
     const names = body.foods.map((food) => food.name);
     expect(names).toContain('米饭');

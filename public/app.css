@@ -1,0 +1,147 @@
+:root {
+  --line: #e5e7eb;
+  --ink: #111827;
+  --muted: #6b7280;
+  --brand: #2563eb;
+  --brand-soft: #eff6ff;
+  --warn: #b45309;
+  --warn-soft: #fffbeb;
+  --good: #047857;
+  --good-soft: #ecfdf5;
+  --bad: #b42318;
+  --bad-soft: #fef3f2;
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  padding: 24px 24px 56px;
+  max-width: 1040px;
+  font: 14px/1.65 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: #f7f8fa;
+}
+
+header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; }
+header h1 { font-size: 20px; margin: 0; letter-spacing: .2px; }
+header .sub { color: var(--muted); font-size: 13px; }
+
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+
+.card h2 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card h2 .hint { font-weight: 400; font-size: 12px; color: var(--muted); }
+
+.row { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
+
+label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+label.field > span { font-weight: 500; }
+
+input, select, button {
+  font: inherit;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+}
+input:focus, select:focus, button:focus-visible {
+  outline: 2px solid rgba(37, 99, 235, .35);
+  outline-offset: 1px;
+}
+
+button {
+  cursor: pointer;
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+  font-weight: 500;
+}
+button:hover { filter: brightness(1.05); }
+button:disabled { opacity: .55; cursor: not-allowed; }
+button.ghost { background: #fff; color: var(--ink); border-color: var(--line); }
+button.link { background: none; border: none; color: var(--brand); padding: 0 4px; }
+button.danger { background: #fff; color: var(--bad); border-color: #f4c7c3; }
+
+.grid-main { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.grid-main > .card, .grid-sub > .card { margin-bottom: 0; }
+.grid-sub { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
+
+@media (min-width: 900px) {
+  .grid-main { grid-template-columns: 340px 1fr; margin-bottom: 16px; }
+  .grid-sub { grid-template-columns: 1fr 1fr; }
+}
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+tbody tr:last-child td { border-bottom: none; }
+th { font-size: 12px; font-weight: 500; color: var(--muted); }
+td.num { font-variant-numeric: tabular-nums; }
+
+.tag {
+  display: inline-block;
+  min-width: 44px;
+  text-align: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  border: 1px solid transparent;
+}
+.t-不足 { background: var(--warn-soft); color: var(--warn); border-color: #fde68a; }
+.t-合理 { background: var(--good-soft); color: var(--good); border-color: #a7f3d0; }
+.t-过量 { background: var(--bad-soft); color: var(--bad); border-color: #fecaca; }
+.t-未设定 { background: #f3f4f6; color: var(--muted); border-color: #e5e7eb; }
+
+.muted { color: var(--muted); }
+.mono { font-variant-numeric: tabular-nums; }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 12px;
+}
+.pill.empty { background: #f3f4f6; color: var(--muted); }
+
+.err { min-height: 20px; margin: 10px 0 0; font-size: 13px; color: var(--bad); }
+.ok { color: var(--good); }
+
+tr.day { cursor: pointer; }
+tr.day:hover, tr.day.active { background: #f9fafb; }
+
+.empty { padding: 18px 6px; color: var(--muted); font-size: 13px; }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translate(-50%, 16px);
+  background: #111827;
+  color: #fff;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+}
+#toast.show { opacity: .95; transform: translate(-50%, 0); }
+#toast.bad { background: var(--bad); }
