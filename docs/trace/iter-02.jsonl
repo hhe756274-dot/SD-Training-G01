@@ -10,3 +10,5 @@
 {"t":"2026-12-30T07:29:48.094Z","iter":2,"who":"system","kind":"event","text":"git 提交被 pre-commit 钩子阻止：R2 未签字。等待学生执行 node tools/approve.mjs 2 --by 何硕森","h":"852d80ed45b585a0"}
 {"t":"2026-12-30T07:29:48.171Z","iter":2,"who":"human","kind":"instruction","text":"组号 01；组员何硕森（甲）、李存焜（乙）；4 轮方案","h":"e57271f6385df652"}
 {"t":"2026-12-30T07:30:03.977Z","iter":2,"who":"human","kind":"correction","text":"追问“PRD §8 添加了没”，指出参考值仍没有出处，不能算已落地","result":"承认 §8 是约束/技术栈章节、参考值应写在 §4.3；配置里脂肪 60、碳水 250、膳食纤维 25 仍标为占位待补","h":"bb7ba7048df90607"}
+{"t":"2026-12-30T07:38:56.622Z","iter":2,"who":"human","kind":"instruction","text":"要求在 evidence.md 里写明第 2 轮代码先于判据","h":"30dd45796c63be61"}
+{"t":"2026-12-30T07:38:56.700Z","iter":2,"who":"agent","kind":"event","text":"docs/iter-02/evidence.md 补第 4 节：顺序倒错事实、影响、处置与编号口径待澄清","h":"b696b3cbd0af1007"}
