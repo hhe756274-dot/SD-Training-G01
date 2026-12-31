@@ -35,18 +35,17 @@
 
 ### 何硕森（甲）
 
-<!-- 草稿：按 `docs/iter-02/evidence.md` 与 `docs/trace/iter-02.jsonl` 拟，待本人核对并改写成自己的话 -->
-
-- **我让 agent 做了什么**：让它把三条入口校验落成代码——克数必须大于 0、单条不超过 2000 g（`src/application/intake-input.ts` 的 Zod schema），
-  以及不许记未来日期（`src/application/record-intake.ts` 里 `input.date > deps.today` 直接拒），再配上 AC-1.3 / AC-1.4 / AC-1.7 三条测试。
-- **它错在哪**：两处。① **顺序错**：实现和测试一批写完，没有"先写测试、看到红、再写实现"，导致 `ac-coverage` 一条失败输出都拿不到，
-  这一轮 3 条 AC 的红证据只能全标"豁免"；② 它帮我补闸门 B 区时只写了"同意"，没有逐条批注和时间戳，
-  `approve.mjs` 直接判不合格，签字写不进去。
-- **我怎么发现的**：① 跑 `node tools/ac-coverage.mjs --root . --iter 2`，输出里三条 AC 全部提示缺红证据，
-  再翻 `docs/iter-02/evidence.md` 才发现根本没有失败记录可贴；② 跑 `node tools/approve.mjs 2 --by 何硕森` 报 B 区不合格，
-  打开 `tools/gate-check.mjs` 才看到规则是"每条 AC 要有判断 + 理由 + 时间戳，理由不少于 20 字"。
-  后来补做的两次变异（`.gt(0)` 改 `.gte(0)`、未来日期判断改死），两条都只有对应 AC 变红，说明断言本身是够强的——
-  缺的只是"先红"这个过程。
+- **我让 agent 做了什么**：让它把录入的三个关卡写出来。克数得大于 0、一条最多 2000 g，这两条放在
+  `src/application/intake-input.ts` 的校验规则里；日期不许挑以后的，`src/application/record-intake.ts` 里拿 `input.date` 跟"今天"比一下就挡掉。
+  写完让它按 AC-1.3、AC-1.4、AC-1.7 各配一条测试。
+- **它错在哪**：两件事。一是**顺序**：代码和测试它一口气全写完，我没机会先看一眼失败长什么样。后面工具要红证据，
+  我一条都拿不出来，这轮 3 条 AC 只能整轮标"豁免"。二是替我补闸门 B 区的时候它就丢了一句"同意"，
+  没逐条写理由也没带时间，签字工具直接不认。
+- **我怎么发现的**：先跑 `node tools/ac-coverage.mjs --root . --iter 2`，三条 AC 都说缺红证据，回头翻
+  `docs/iter-02/evidence.md` 才发现根本贴不出失败记录；再跑 `node tools/approve.mjs 2 --by 何硕森` 被判 B 区不合格，
+  我打开 `tools/gate-check.mjs` 才看清规矩是"每条 AC 要写判断、理由和时间戳，理由不能少于 20 字"。
+  后来我把校验反着改了一遍（`.gt(0)` 改 `.gte(0)`、未来日期判断改成永远不触发），只有各自对应的那条测试变红，
+  说明测试本身是管用的、差的就是"先看到红"这一步。
 
 ---
 
@@ -64,18 +63,16 @@
 
 ### 何硕森（甲）
 
-<!-- 草稿：按 `docs/iter-04/evidence.md` §5/§6 与 `docs/iter-04/retro.md` 拟，待本人核对并改写成自己的话 -->
-
-- **我让 agent 做了什么**：让它做历史这一块——最近 7 天按日期汇总（`src/domain/history.ts` + `src/application/history-list.ts`）、
-  按日期取某天明细、单条删除（删不存在的要回 404），再把前端"最近 7 天 + 某天明细"接上；
-  中间它把 `server.ts` 拆成 `src/http/routes/*`，我要求拆完立刻整轮跑测试。
-- **它错在哪**：两处。① **测试太弱**：AC-3.1 只断言"有记录的天数是 7 行"，没断言窗口左端点是哪天，
-  所以把 `-(days - 1)` 改成 `-days`（窗口从 7 天变 8 天）测试照样全绿，变异存活；
-  ② 拆路由时**漏了 `POST /profile`**，档案设定直接 404，它自己没提，是测试抓到的。
-- **我怎么发现的**：① 我故意把窗口改成 8 天再跑 `vitest run tests/history.test.ts -t "AC-3.1"`，输出居然是 `Tests 1 passed`——
-  本该变红却没红，说明断言是弱的；补上 `expect(body.from).toBe('2026-12-24')` 再跑同一变异，
-  报 `expected '2026-12-23' to be '2026-12-24'` 才确认补对了；
-  ② 拆完路由跑整轮测试，`tests/profile.test.ts` 两条变红、返回 404，才发现 `routes/index.ts` 漏注册了档案那条。
+- **我让 agent 做了什么**：让它把历史这块做出来——最近 7 天按天汇总（`src/domain/history.ts` 加 `src/application/history-list.ts`）、
+  点某天看那天明细、单条删除（删不存在的要回 404），再把前端的"最近 7 天 + 某天明细"两块接上。
+  当中它把 `server.ts` 拆成 `src/http/routes/*` 一堆小文件，我交代拆完马上整轮跑一遍测试。
+- **它错在哪**：两处。一是**测试太软**：AC-3.1 只数了"有几天有数据"，没管窗口从哪天开始算。
+  我后来把 `-(days - 1)` 改成 `-days`（7 天变 8 天），测试居然还是绿的。二是拆路由时把档案那条 `POST /profile` 落下了，
+  档案设定一点就 404，它自己没吭声。
+- **我怎么发现的**：改完窗口再跑 `vitest run tests/history.test.ts -t "AC-3.1"`，屏幕上是 `Tests 1 passed`——
+  本该红却绿了，我就知道这条断言是摆设；补上 `expect(body.from).toBe('2026-12-24')` 再跑同一次改动，
+  报 `expected '2026-12-23' to be '2026-12-24'`，才算补到点上。404 那个是拆完跑整轮测试时 `tests/profile.test.ts`
+  两条变红暴露的，顺着 404 翻 `routes/index.ts`，看到档案那条压根没注册。
 
 ---
 
